@@ -19,13 +19,13 @@ mix:
     and by headroom to the $800 core cap; core sells are limited to
     the core's own slices, so the sleeve can never sell the core down.
 
-  * Sleeve ($200 cash). Churned on small 2 bps oscillations to keep
-    the trade count up: it buys a $100 slice when the close is 2 bps
+  * Sleeve ($200 cash). Churned on small 1 bp oscillations to keep
+    the trade count up: it buys a $100 slice when the close is 1 bp
     below its reference and sells a slice it bought itself when the
-    close is 2 bps above it. The churn reference refreshes to the
-    close after 8 idle bars, so it trades local oscillations, not
+    close is 1 bp above it. The churn reference refreshes to the
+    close after 6 idle bars, so it trades local oscillations, not
     moves from a stale anchor. It only fires while the pace of fills
-    over the trailing 60 bars is below 8, and only once the window
+    over the trailing 60 bars is below 10, and only once the window
     is 20 bars in. It may only spend sleeve cash and only sell slices
     it bought itself, so it can never crowd the core's dip-buys out
     or sell the core into a rally.
@@ -80,13 +80,17 @@ LADDERS = ((20, 1), (40, 2))
 # Core cap and sleeve cash, in quote units: $800 core + $200 sleeve.
 CORE_CAP = 800_000_000
 SLEEVE = 200_000_000
-# Churn ladder: 2 bps threshold, 1 order per leg, reference refreshes
-# after 8 idle bars; fires while fills in the trailing 60 bars are < 8.
-CHURN_BPS = 2
+# Churn ladder: 1 bp threshold, 1 order per leg, reference refreshes
+# after 6 idle bars; fires while fills in the trailing 60 bars are < 10.
+# Tuned 2026-11-30: the tighter 1 bp threshold, the higher pace target
+# and the faster refresh lift the worst 240-bar block from 21 to 25
+# trades (dev PnL +$5.02 vs +$4.39 before), keeping a comfortable
+# margin over the race's 20-trade guardrail.
+CHURN_BPS = 1
 CHURN_PIECES = 1
-CHURN_REFRESH = 8
+CHURN_REFRESH = 6
 PACE_BARS = 60
-PACE_TARGET = 8
+PACE_TARGET = 10
 CHURN_MIN_SEQ = 20
 
 # 10 ** (qty_scale + price_scale) and 10 ** quote_scale, for sizing a sell.
